@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ece8df">
+  <meta name="description" content="Sortograf — интерактивная лаборатория сортировок. Bubble, Merge и Quick Sort в живом визуализаторе, гонке трёх алгоритмов и со звуком.">
+  <title>sortograf° — сортировка как искусство</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111113'/%3E%3Crect x='14' y='34' width='8' height='16' rx='2' fill='%23d9ff3e'/%3E%3Crect x='28' y='24' width='8' height='26' rx='2' fill='%23d9ff3e'/%3E%3Crect x='42' y='14' width='8' height='36' rx='2' fill='%23d9ff3e'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/fonts/fonts-local.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-booting">
+  <noscript>
+    <style>
+      .boot { display: none !important; }
+      body.is-booting { overflow: auto !important; }
+      .hero-line > span { transform: none !important; }
+      .hero-meta, .hero-foot, .hero-seal, .hero-side-note { opacity: 1 !important; transform: none !important; }
+      [data-reveal] { opacity: 1 !important; transform: none !important; }
+    </style>
+    <div style="position:fixed;bottom:16px;left:16px;right:16px;z-index:12000;padding:12px 16px;border-radius:10px;background:#111113;color:#f2eee4;font:11px/1.5 'JetBrains Mono',monospace;text-align:center;">
+      Для интерактивной лаборатории включите JavaScript — визуализация, звук и гонка алгоритмов работают на нём.
+    </div>
+  </noscript>
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <symbol id="ico-play" viewBox="0 0 24 24">
+        <path d="M7.2 4.6v14.8L19.4 12 7.2 4.6Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-pause" viewBox="0 0 24 24">
+        <rect x="6.2" y="4.5" width="4.1" height="15" rx="1.1" fill="currentColor" stroke="none"/>
+        <rect x="13.7" y="4.5" width="4.1" height="15" rx="1.1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-step" viewBox="0 0 24 24">
+        <path d="M5.2 4.8v14.4L15 12 5.2 4.8Z" fill="currentColor" stroke="none"/>
+        <path d="M18.7 5v14"/>
+      </symbol>
+      <symbol id="ico-shuffle" viewBox="0 0 24 24">
+        <path d="M3.5 7h3.2c1.5 0 2.9.7 3.8 1.9l3 4.2c.9 1.2 2.3 1.9 3.8 1.9h3.2"/>
+        <path d="m17.8 4.5 3 2.5-3 2.5"/>
+        <path d="M3.5 17h3.2c1.5 0 2.9-.7 3.8-1.9l.8-1.1"/>
+        <path d="M14.6 9.3 16.5 7c.9-1.2 2.3-1.9 3.8-1.9h1.2"/>
+        <path d="m17.8 13 3 2.5-3 2.5"/>
+      </symbol>
+      <symbol id="ico-reset" viewBox="0 0 24 24">
+        <path d="M4.2 10.2A8.4 8.4 0 1 1 4 14.8"/>
+        <path d="M4.2 4.8v5.5h5.5"/>
+      </symbol>
+      <symbol id="ico-arrow-down" viewBox="0 0 24 24">
+        <path d="M12 4.2v15.4"/>
+        <path d="m5.8 13.5 6.2 6.1 6.2-6.1"/>
+      </symbol>
+      <symbol id="ico-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M5.2 18.8 18.8 5.2"/>
+        <path d="M8.4 5.2h10.4v10.4"/>
+      </symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M4.2 12h15.4"/>
+        <path d="m13.5 5.8 6.1 6.2-6.1 6.2"/>
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <path d="m4.8 12.4 4.8 4.8L19.4 7"/>
+      </symbol>
+      <symbol id="ico-spark" viewBox="0 0 24 24">
+        <path d="M12 2.8c.5 5.8 3.4 8.7 9.2 9.2-5.8.5-8.7 3.4-9.2 9.2-.5-5.8-3.4-8.7-9.2-9.2 5.8-.5 8.7-3.4 9.2-9.2Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-expand" viewBox="0 0 24 24">
+        <path d="M8.5 3.5h-5v5M15.5 3.5h5v5M20.5 15.5v5h-5M3.5 15.5v5h5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__top">
+      <span>sortograf°</span>
+      <span>order engine / v1.0</span>
+    </div>
+    <div class="boot__center">
+      <div class="boot__equalizer" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="boot__word">калибруем хаос</p>
+    </div>
+    <div class="boot__bottom">
+      <span>инициализация визуального поля</span>
+      <span class="boot__percent" id="bootPercent">000</span>
+    </div>
+    <div class="boot__track"><i id="bootBar"></i></div>
+  </div>
+
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Sortograf — на главную">
+        <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand__word">sortograf<span class="brand__degree">°</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="#lab" data-section="lab">Лаборатория</a>
+        <a class="nav-link" href="#algorithms" data-section="algorithms">Характеры</a>
+        <a class="nav-link" href="#numbers" data-section="numbers">Математика</a>
+        <a class="nav-link" href="#finale" data-section="finale">Финал</a>
+      </nav>
+      <div class="header-actions">
+        <span class="header-status"><i></i>online</span>
+        <a class="header-cta" href="#lab">
+          <span>В лабораторию</span>
+          <svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="shell hero-shell">
+        <div class="hero-meta">
+          <span class="meta-label"><i class="live-dot"></i>интерактивная обсерватория алгоритмов</span>
+          <span class="meta-coord">issue 01 — mmxxvi</span>
+        </div>
+
+        <div class="hero-main">
+          <h1 class="hero-title" id="heroTitle" aria-label="Хаос становится порядком">
+            <span class="hero-line hero-line--1"><span>ХАОС</span></span>
+            <span class="hero-line hero-line--2"><span>СТАНОВИТСЯ</span></span>
+            <span class="hero-line hero-line--3"><span>ПОРЯДКОМ<i>.</i></span></span>
+          </h1>
+
+          <div class="hero-seal" aria-hidden="true">
+            <svg class="hero-seal__text" viewBox="0 0 120 120">
+              <defs>
+                <path id="sealPath" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/>
+              </defs>
+              <text><textPath href="#sealPath" startOffset="0">BUBBLE · MERGE · SORT · QUICK · ORDER · FROM · CHAOS ·</textPath></text>
+            </svg>
+            <span class="hero-seal__core">
+              <svg class="icon" aria-hidden="true"><use href=""></use></svg>
+            </span>
+          </div>
+
+          <span class="hero-side-note" aria-hidden="true">visual studies<br>of order</span>
+        </div>
+
+        <div class="hero-foot">
+          <div class="hero-intro">
+            <span class="mini-label">манифест / 001</span>
+            <p>Сортировка — это не скучные циклы. Это танец, в котором хаос становится идеальной линией. Смотри, слушай и управляй тремя легендарными алгоритмами в реальном времени.</p>
+          </div>
+
+          <div class="hero-stats" aria-label="Возможности лаборатории">
+            <div class="hero-stat"><strong>03</strong><span>алгоритма</span></div>
+            <div class="hero-stat"><strong>200</strong><span>элементов</span></div>
+            <div class="hero-stat"><strong>∞</strong><span>сценариев</span></div>
+          </div>
+
+          <a class="hero-launch" href="#lab">
+            <span class="hero-launch__copy"><small>начать</small>эксперимент</span>
+            <span class="hero-launch__circle">
+              <svg class="icon" aria-hidden="true"><use href="#ico-arrow-down"></use></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+          <div class="ticker__group">
+            <span>bubble sort <i>O(n²)</i></span><b>✦</b>
+            <span>merge sort <i>O(n log n)</i></span><b>✦</b>
+            <span>quick sort <i>O(n log n)</i></span><b>✦</b>
+            <span>смотреть, как рождается порядок</span><b>✦</b>
+            <span>bubble sort <i>O(n²)</i></span><b>✦</b>
+            <span>merge sort <i>O(n log n)</i></span><b>✦</b>
+            <span>quick sort <i>O(n log n)</i></span><b>✦</b>
+            <span>слышать каждый обмен</span><b>✦</b>
+          </div>
+          <div class="ticker__group">
+            <span>bubble sort <i>O(n²)</i></span><b>✦</b>
+            <span>merge sort <i>O(n log n)</i></span><b>✦</b>
+            <span>quick sort <i>O(n log n)</i></span><b>✦</b>
+            <span>смотреть, как рождается порядок</span><b>✦</b>
+            <span>bubble sort <i>O(n²)</i></span><b>✦</b>
+            <span>merge sort <i>O(n log n)</i></span><b>✦</b>
+            <span>quick sort <i>O(n log n)</i></span><b>✦</b>
+            <span>слышать каждый обмен</span><b>✦</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab" id="lab" aria-labelledby="labTitle">
+      <div class="shell">
+        <header class="chapter-head" data-reveal>
+          <div class="chapter-top">
+            <div class="chapter-tag"><span class="chapter-no">01</span><span class="chapter-line"></span><span>Лаборатория</span></div>
+            <span class="chapter-side-label">интерактив / realtime</span>
+          </div>
+          <div class="chapter-row">
+            <h2 class="chapter-title" id="labTitle">ПОЛИГОН<br><span class="outline-text">ХАОСА.</span></h2>
+            <div class="chapter-side">
+              <p>Меняй масштаб, задавай темп и наблюдай за каждым сравнением. А если хочется зрелища — столкни все три алгоритма в гонке.</p>
+              <div class="chapter-tags">
+                <span>3 алгоритма</span>
+                <span>1 массив</span>
+                <span>∞ повторов</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="console" id="console" data-phase="idle" data-mode="solo" data-algo="bubble">
+          <div class="console-top">
+            <div class="console-brand">
+              <span class="mini-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="console-brand__name">sortograf</span>
+              <span class="console-brand__slash">/</span>
+              <span class="console-brand__version">core 1.0</span>
+            </div>
+
+            <div class="mode-switch" id="modeSwitch" data-active="solo" aria-label="Режим визуализации">
+              <button class="mode-btn is-active" type="button" data-mode="solo" aria-pressed="true">Соло</button>
+              <button class="mode-btn" type="button" data-mode="race" aria-pressed="false"><span class="mode-x">×3</span>Гонка</button>
+            </div>
+
+            <div class="console-actions">
+              <span class="system-status" id="systemStatus"><i></i><span id="systemStatusText">ready</span></span>
+              <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Включить звук визуализации" title="Включить звук (M)">
+                <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="sound-btn__label" id="soundLabel">звук</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-body">
+            <aside class="rail" aria-label="Настройки визуализации">
+              <div class="rail-block rail-algos">
+                <div class="rail-label"><span id="railLabelText">Алгоритм</span><span class="rail-label__count" id="railLabelCount">01—03</span></div>
+                <div class="algo-list" id="algoList">
+                  <button class="algo-btn is-active" type="button" data-algo="bubble" aria-pressed="true">
+                    <span class="algo-btn__num">01</span>
+                    <span class="algo-btn__copy"><span class="algo-btn__name">Bubble</span><span class="algo-btn__ru">пузырьковая</span></span>
+                    <span class="algo-btn__o">O(n²)</span>
+                  </button>
+                  <button class="algo-btn" type="button" data-algo="merge" aria-pressed="false">
+                    <span class="algo-btn__num">02</span>
+                    <span class="algo-btn__copy"><span class="algo-btn__name">Merge</span><span class="algo-btn__ru">слияние</span></span>
+                    <span class="algo-btn__o">O(n log n)</span>
+                  </button>
+                  <button class="algo-btn" type="button" data-algo="quick" aria-pressed="false">
+                    <span class="algo-btn__num">03</span>
+                    <span class="algo-btn__copy"><span class="algo-btn__name">Quick</span><span class="algo-btn__ru">быстрая</span></span>
+                    <span class="algo-btn__o">O(n log n)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rail-block rail-settings">
+                <div class="range-block">
+                  <label class="range-head" for="sizeRange">
+                    <span>Элементы</span>
+                    <output><span id="sizeOutput">42</span><small> шт.</small></output>
+                  </label>
+                  <input class="range" id="sizeRange" type="range" min="8" max="200" value="42" step="1">
+                  <div class="range-foot"><span>08</span><span>200</span></div>
+                </div>
+                <div class="range-block">
+                  <label class="range-head" for="speedRange">
+                    <span>Скорость</span>
+                    <output><span id="speedOutput">335</span><small> оп/с</small></output>
+                  </label>
+                  <input class="range" id="speedRange" type="range" min="1" max="100" value="58" step="1">
+                  <div class="range-foot"><span>медленно</span><span>хаос</span></div>
+                </div>
+              </div>
+
+              <div class="rail-insight" id="railInsight">
+                <span class="rail-insight__label" id="railInsightLabel">О характере</span>
+                <p id="railInsightText">Соседние пары меняются местами, пока крупные элементы не всплывут в конец.</p>
+              </div>
+
+              <div class="rail-block rail-actions">
+                <button class="play-btn" id="playBtn" type="button">
+                  <span class="play-btn__icon">
+                    <svg class="icon icon-play" aria-hidden="true"><use href="#ico-play"></use></svg>
+                    <svg class="icon icon-pause" aria-hidden="true"><use href="#ico-pause"></use></svg>
+                  </span>
+                  <span class="play-btn__label" id="playLabel">Запустить</span>
+                  <kbd class="play-btn__kbd">space</kbd>
+                </button>
+                <div class="utility-row">
+                  <button class="utility-btn" id="shuffleBtn" type="button" title="Новый случайный массив (N)">
+                    <svg class="icon" aria-hidden="true"><use href="#ico-shuffle"></use></svg>
+                    <span>Новый</span>
+                  </button>
+                  <button class="utility-btn" id="stepBtn" type="button" title="Сделать один шаг (→)">
+                    <svg class="icon" aria-hidden="true"><use href="#ico-step"></use></svg>
+                    <span>Шаг</span>
+                  </button>
+                  <button class="utility-btn" id="resetBtn" type="button" title="Вернуть исходный массив (R)">
+                    <svg class="icon" aria-hidden="true"><use href="#ico-reset"></use></svg>
+                    <span>Сброс</span>
+                  </button>
+                </div>
+              </div>
+
+              <p class="rail-hint"><kbd>space</kbd> старт / пауза <span>·</span> <kbd>1—3</kbd> алгоритм <span>·</span> <kbd>N</kbd> новый массив</p>
+            </aside>
+
+            <div class="workspace">
+              <header class="stage-head">
+                <div class="stage-id">
+                  <div class="stage-eyebrow">
+                    <span id="stageModeLabel">соло / алгоритм 01</span>
+                    <span class="stage-live"><i></i><span id="stageState">готов</span></span>
+                    <button class="stage-quickplay" id="stageQuickPlay" type="button" aria-label="Запустить визуализацию">
+                      <svg class="icon icon-play" aria-hidden="true"><use href="#ico-play"></use></svg>
+                      <svg class="icon icon-pause" aria-hidden="true"><use href="#ico-pause"></use></svg>
+                    </button>
+                  </div>
+                  <div class="stage-title-row">
+                    <h2 class="stage-title" id="stageTitle">BUBBLE <em>SORT</em></h2>
+                    <span class="stage-ru" id="stageRu">пузырьковая</span>
+                  </div>
+                  <div class="stage-chips" id="stageChips">
+                    <span class="chip">время O(n²)</span>
+                    <span class="chip">память O(1)</span>
+                    <span class="chip">стабильная</span>
+                  </div>
+                </div>
+                <div class="stage-metrics" aria-label="Статистика сортировки">
+                  <div class="metric"><span>Сравнения</span><strong id="metricComparisons">0</strong></div>
+                  <div class="metric"><span id="metricMovesLabel">Обмены</span><strong id="metricMoves">0</strong></div>
+                  <div class="metric"><span>Время</span><strong><span id="metricTime">0.00</span><small> с</small></strong></div>
+                </div>
+              </header>
+
+              <div class="arena" id="arena">
+                <div class="arena-hud">
+                  <span class="arena-hud__left"><i></i><span id="arenaModeLabel">visual field / 01</span></span>
+                  <span class="arena-hud__right"><span id="arenaInfo">n 42 · range 06—100</span><span class="legend"><i></i><b>low</b><b>high</b></span></span>
+                </div>
+
+                <div class="bar-field" id="barField">
+                  <div class="bars" id="bars" role="img" aria-label="Визуализация массива"></div>
+                  <span class="scanline" aria-hidden="true"></span>
+                  <span class="field-corner field-corner--bl" aria-hidden="true"></span>
+                  <span class="field-corner field-corner--br" aria-hidden="true"></span>
+                </div>
+
+                <div class="lanes" id="lanes" hidden aria-label="Гонка трёх алгоритмов"></div>
+
+                <div class="finish-pill" id="finishPill" role="status">
+                  <svg class="icon" aria-hidden="true"><use href="#ico-check"></use></svg>
+                  <span id="finishText">Массив отсортирован</span>
+                </div>
+
+                <div class="bar-tip" id="barTip" aria-hidden="true">
+                  <span id="barTipIndex">[00]</span>
+                  <strong id="barTipValue">00</strong>
+                </div>
+
+                <div class="sparks" id="sparks" aria-hidden="true"></div>
+              </div>
+
+              <footer class="stage-foot">
+                <div class="trace-box">
+                  <div class="foot-label">Live trace <span class="trace-live"><i></i></span></div>
+                  <p id="traceText">Нажми «Запустить» — и хаос начнёт распадаться.</p>
+                </div>
+                <div class="code-box">
+                  <div class="foot-label">Псевдокод / <span id="codeFile">bubble.js</span></div>
+                  <div class="code-context" id="codeContext" aria-hidden="true"></div>
+                </div>
+                <div class="progress-box">
+                  <div class="progress-ring" id="progressRing" role="progressbar" aria-label="Прогресс сортировки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span><b id="progressValue">0</b><small>%</small></span>
+                  </div>
+                  <span class="progress-caption">прогресс</span>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-tip" data-reveal>
+          <div class="lab-tip__copy">
+            <span class="mini-label">совет наблюдателя</span>
+            <p>Поставь <strong>120 элементов</strong>, включи звук и запусти гонку. Разница в характерах станет слышна через пару секунд.</p>
+          </div>
+          <button class="text-btn" id="raceShortcut" type="button">
+            <span>Сразу в гонку</span>
+            <svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="algorithms" id="algorithms" aria-labelledby="algoTitle">
+      <div class="shell">
+        <header class="chapter-head chapter-head--light" data-reveal>
+          <div class="chapter-top">
+            <div class="chapter-tag"><span class="chapter-no">02</span><span class="chapter-line"></span><span>Характеры</span></div>
+            <span class="chapter-side-label">три подхода / одна цель</span>
+          </div>
+          <div class="chapter-row">
+            <h2 class="chapter-title" id="algoTitle">ТРИ ПУТИ<br><span class="outline-text outline-text--light">К ПОРЯДКУ.</span></h2>
+            <div class="chapter-side">
+              <p>У каждого алгоритма — свой темперамент, свои привычки и своя цена. Познакомься с ними поближе, прежде чем выбирать любимчика.</p>
+              <div class="chapter-tags"><span>O(n²)</span><span>O(n log n)</span><span>O(1) → O(n)</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="algo-cards">
+          <article class="algo-card algo-card--bubble" data-reveal style="--reveal-delay: 40ms">
+            <div class="algo-card__top">
+              <span class="algo-card__index">01 / Bubble</span>
+              <span class="algo-card__badge">O(n²)</span>
+            </div>
+            <div class="algo-card__art bubble-art" aria-hidden="true">
+              <div class="bubble-art__bars">
+                <i style="--h:26%"></i><i style="--h:40%"></i><i style="--h:34%"></i><i style="--h:56%"></i><i style="--h:48%"></i><i style="--h:72%"></i><i style="--h:64%"></i><i style="--h:88%"></i>
+              </div>
+              <span class="bubble bubble--1"></span>
+              <span class="bubble bubble--2"></span>
+              <span class="bubble bubble--3"></span>
+              <span class="bubble bubble--4"></span>
+              <span class="art-caption">n² / patience</span>
+            </div>
+            <div class="algo-card__body">
+              <span class="algo-card__kicker">терпеливый романтик</span>
+              <h3>Bubble<br><span>sort</span></h3>
+              <p class="algo-card__quote">«Медленно, зато честно».</p>
+              <p class="algo-card__text">Снова и снова сравнивает соседей, пока самый большой элемент не всплывёт в конец. Никаких трюков — только честный перебор и гипнотический ритм.</p>
+            </div>
+            <div class="algo-card__bottom">
+              <div class="card-specs"><span><b>память</b> O(1)</span><span><b>стабильная</b> да</span></div>
+              <a class="card-link" href="#lab" data-launch="bubble">Испытать <svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg></a>
+            </div>
+          </article>
+
+          <article class="algo-card algo-card--merge" data-reveal style="--reveal-delay: 130ms">
+            <div class="algo-card__top">
+              <span class="algo-card__index">02 / Merge</span>
+              <span class="algo-card__badge">O(n log n)</span>
+            </div>
+            <div class="algo-card__art merge-art" aria-hidden="true">
+              <div class="merge-art__split">
+                <span><i></i><i></i><i></i><i></i></span>
+                <span><i></i><i></i><i></i><i></i></span>
+              </div>
+              <div class="merge-art__arrows"><span>↘</span><span>↙</span></div>
+              <div class="merge-art__whole"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="art-caption">divide / connect</span>
+            </div>
+            <div class="algo-card__body">
+              <span class="algo-card__kicker">холодный стратег</span>
+              <h3>Merge<br><span>sort</span></h3>
+              <p class="algo-card__quote">«Разделяй. Соединяй. Побеждай».</p>
+              <p class="algo-card__text">Делит массив пополам, пока не останутся крошечные фрагменты, а потом собирает их в идеальном порядке. Стабильный, предсказуемый, без лишней драмы.</p>
+            </div>
+            <div class="algo-card__bottom">
+              <div class="card-specs"><span><b>память</b> O(n)</span><span><b>стабильная</b> да</span></div>
+              <a class="card-link" href="#lab" data-launch="merge">Испытать <svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg></a>
+            </div>
+          </article>
+
+          <article class="algo-card algo-card--quick" data-reveal style="--reveal-delay: 220ms">
+            <div class="algo-card__top">
+              <span class="algo-card__index">03 / Quick</span>
+              <span class="algo-card__badge">O(n log n)</span>
+            </div>
+            <div class="algo-card__art quick-art" aria-hidden="true">
+              <span class="quick-orbit quick-orbit--1"></span>
+              <span class="quick-orbit quick-orbit--2"></span>
+              <span class="quick-orbit quick-orbit--3"></span>
+              <span class="quick-core">P</span>
+              <span class="quick-dot quick-dot--1"></span>
+              <span class="quick-dot quick-dot--2"></span>
+              <span class="quick-dot quick-dot--3"></span>
+              <span class="art-caption">pivot / repeat</span>
+            </div>
+            <div class="algo-card__body">
+              <span class="algo-card__kicker">дерзкий импровизатор</span>
+              <h3>Quick<br><span>sort</span></h3>
+              <p class="algo-card__quote">«Скорость — это характер».</p>
+              <p class="algo-card__text">Выбирает опорный элемент, раскидывает числа влево и вправо — и повторяет трюк снова. В среднем молниеносен, в худшем случае непредсказуем.</p>
+            </div>
+            <div class="algo-card__bottom">
+              <div class="card-specs"><span><b>память</b> O(log n)</span><span><b>стабильная</b> нет</span></div>
+              <a class="card-link" href="#lab" data-launch="quick">Испытать <svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="numbers" id="numbers" aria-labelledby="numbersTitle">
+      <div class="shell">
+        <header class="chapter-head" data-reveal>
+          <div class="chapter-top">
+            <div class="chapter-tag"><span class="chapter-no">03</span><span class="chapter-line"></span><span>Математика</span></div>
+            <span class="chapter-side-label">честные цифры / без анимации</span>
+          </div>
+          <div class="chapter-row">
+            <h2 class="chapter-title" id="numbersTitle">ЦИФРЫ<br><span class="outline-text">НЕ ВРУТ.</span></h2>
+            <div class="chapter-side">
+              <p>Bubble уютно живёт в O(n²), Merge и Quick дышат O(n log n). Вот как это выглядит, если убрать красивые визуализации и оставить чистую математику.</p>
+              <div class="chapter-tags"><span>n = 64</span><span>worst case</span><span>big-O</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="numbers-grid">
+          <div class="spec-sheet" data-reveal>
+            <div class="spec-sheet__head">
+              <span>алгоритм</span>
+              <span>среднее</span>
+              <span>худшее</span>
+              <span>память</span>
+              <span>устойчивость</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-name"><i class="dot dot--orange"></i>Bubble</span>
+              <span>O(n²)</span><span>O(n²)</span><span>O(1)</span><span>да</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-name"><i class="dot dot--acid"></i>Merge</span>
+              <span>O(n log n)</span><span>O(n log n)</span><span>O(n)</span><span>да</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-name"><i class="dot dot--violet"></i>Quick</span>
+              <span>O(n log n)</span><span>O(n²)</span><span>O(log n)</span><span>нет</span>
+            </div>
+            <div class="notation-strip" aria-label="Краткая расшифровка сложностей">
+              <span><b>O(n²)</b><small>время растёт как квадрат n</small></span>
+              <span><b>O(n log n)</b><small>почти линейный, благородный рост</small></span>
+              <span><b>O(1)</b><small>фиксированный объём памяти</small></span>
+            </div>
+            <div class="spec-note">
+              <span>правило</span>
+              <p>Меньше операций не всегда значит быстрее. Но в нашем визуализаторе — именно так.</p>
+            </div>
+          </div>
+
+          <aside class="chart-card" id="chartCard" data-reveal style="--reveal-delay: 100ms" aria-label="График роста сложности">
+            <div class="chart-card__top">
+              <div><span class="mini-label">рост сложности</span><h3>ОПЕРАЦИИ / N</h3></div>
+              <span class="chart-card__scale">n → 64</span>
+            </div>
+            <div class="chart-wrap" id="chartWrap"></div>
+            <div class="chart-legend">
+              <span><i class="dot dot--orange"></i>Bubble</span>
+              <span><i class="dot dot--acid"></i>Merge</span>
+              <span><i class="dot dot--violet"></i>Quick</span>
+            </div>
+            <p class="chart-note">Bubble растёт квадратично. При 64 элементах разрыв уже ощутим — а в гонке виден невооружённым глазом.</p>
+            <button class="text-btn text-btn--light" id="chartRaceBtn" type="button"><span>Устроить гонку</span><svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg></button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="finale" id="finale" aria-labelledby="finaleTitle">
+      <div class="finale-marquee" aria-hidden="true">
+        <div class="finale-marquee__track">
+          <span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b><span>готов навести порядок</span><b>✳</b>
+        </div>
+      </div>
+      <div class="shell finale-shell">
+        <div class="chapter-top finale-top">
+          <div class="chapter-tag"><span class="chapter-no">04</span><span class="chapter-line"></span><span>Финал</span></div>
+          <span class="chapter-side-label">no more chaos</span>
+        </div>
+        <div class="finale-grid">
+          <h2 class="finale-title" id="finaleTitle">ПОРА<br>НАВЕСТИ<br><span class="outline-text">ПОРЯДОК.</span></h2>
+          <div class="finale-side">
+            <span class="finale-star" aria-hidden="true">✳</span>
+            <p>Хватит смотреть на хаос. Запусти сортировку, переключи режим гонки, включи звук — и почувствуй, как математика становится зрелищем.</p>
+            <a class="finale-btn" href="#lab">
+              <span>Вернуться в лабораторию</span>
+              <span class="finale-btn__icon"><svg class="icon" aria-hidden="true"><use href="#ico-arrow-up-right"></use></svg></span>
+            </a>
+            <span class="finale-hint">совет: нажми <kbd>space</kbd> после запуска</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-top">
+        <a class="brand brand--footer" href="#top" aria-label="Sortograf — наверх">
+          <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand__word">sortograf<span class="brand__degree">°</span></span>
+        </a>
+        <p class="footer-pitch">Интерактивное исследование порядка. Три алгоритма, один хаос и бесконечное удовольствие от наблюдения.</p>
+        <nav class="footer-nav" aria-label="Навигация в подвале">
+          <a href="#lab">Лаборатория</a>
+          <a href="#algorithms">Характеры</a>
+          <a href="#numbers">Математика</a>
+          <a href="#top" class="footer-up">Наверх ↑</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 sortograf°</span>
+        <span>HTML · CSS · JavaScript · без зависимостей</span>
+        <span>сделано с любовью к алгоритмам</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
+  <div class="screen-reader-summary sr-only" id="arraySummary"></div>
+  <div class="selftest" id="selftest" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
