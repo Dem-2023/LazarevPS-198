@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Скобки и ближайший меньший</title>
+  <meta name="description" content="Две алгоритмические задачи: минимум удалений до правильной скобочной последовательности и ближайший строго меньший элемент справа.">
+  <meta name="theme-color" content="#f1ede4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f1ede4'/%3E%3Cpath d='M27 16c-10 8-10 24 0 32M37 16c10 8 10 24 0 32' fill='none' stroke='%23173e2d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#tasks">Перейти к задачам</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">( )</span>
+        <span class="brand-name">Алгоритмы <span aria-hidden="true">·</span> практикум</span>
+      </div>
+      <span class="topbar-index" aria-hidden="true">01 — 02</span>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-main">
+        <p class="eyebrow">Две задачи · один проход</p>
+        <h1 id="page-title">Скобки и<br><em>ближайший меньший</em></h1>
+      </div>
+      <div class="hero-aside">
+        <p class="lede">Два классических алгоритма. Введите данные — и получите ответ. Оба решения работают за линейное время.</p>
+      </div>
+    </section>
+
+    <main class="tasks" id="tasks">
+      <section class="task" aria-labelledby="psp-title">
+        <div class="task-top">
+          <span class="task-index" aria-hidden="true">01</span>
+          <span class="task-tag">один проход</span>
+        </div>
+        <h2 id="psp-title">Получение ПСП</h2>
+        <p class="task-desc">Сколько символов нужно удалить, чтобы последовательность из круглых скобок стала правильной?</p>
+
+        <form class="task-form" id="psp-form" novalidate>
+          <div class="fields">
+            <div class="field" id="psp-field">
+              <div class="label-line">
+                <label for="psp-input">Последовательность</label>
+                <button class="example-link" type="button" data-example="psp" aria-label="Подставить пример для задачи 1">пример</button>
+              </div>
+              <input
+                class="input input-mono"
+                id="psp-input"
+                name="psp"
+                type="text"
+                value="())(()"
+                placeholder="())(()"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="psp-error"
+              >
+            </div>
+            <p class="field-error" id="psp-error" role="alert"></p>
+          </div>
+
+          <div class="form-bottom">
+            <button class="solve" type="submit">
+              <span>Посчитать</span>
+              <span class="solve-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <div class="answer" id="psp-answer">
+              <div class="answer-head">
+                <span class="answer-label">Минимум удалений</span>
+                <span class="answer-meta" id="psp-meta">6 символов</span>
+              </div>
+              <p class="answer-value answer-value-number" id="psp-result" aria-live="polite" aria-atomic="true">2</p>
+              <p class="answer-note">Убираем лишние «)» и незакрытые «(».</p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="task" aria-labelledby="smaller-title">
+        <div class="task-top">
+          <span class="task-index" aria-hidden="true">02</span>
+          <span class="task-tag">монотонный стек</span>
+        </div>
+        <h2 id="smaller-title">Ближайший меньший</h2>
+        <p class="task-desc">Для каждого числа найдите ближайшее справа строго меньшее. В ответе — его индекс или −1.</p>
+
+        <form class="task-form" id="smaller-form" novalidate>
+          <div class="fields">
+            <div class="field-pair">
+              <div class="field field-n" id="n-field">
+                <label for="n-input">N</label>
+                <input
+                  class="input input-count"
+                  id="n-input"
+                  name="count"
+                  type="number"
+                  value="10"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="smaller-error"
+                >
+              </div>
+              <div class="field" id="array-field">
+                <div class="label-line">
+                  <label for="array-input">Массив</label>
+                  <button class="example-link" type="button" data-example="smaller" aria-label="Подставить пример для задачи 2">пример</button>
+                </div>
+                <textarea
+                  class="input textarea"
+                  id="array-input"
+                  name="array"
+                  rows="2"
+                  placeholder="1 2 3 2 1 4 2 5 3 1"
+                  spellcheck="false"
+                  aria-describedby="smaller-error"
+                >1 2 3 2 1 4 2 5 3 1</textarea>
+              </div>
+            </div>
+            <p class="field-error" id="smaller-error" role="alert"></p>
+          </div>
+
+          <div class="form-bottom">
+            <button class="solve" type="submit">
+              <span>Найти индексы</span>
+              <span class="solve-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <div class="answer" id="smaller-answer">
+              <div class="answer-head">
+                <span class="answer-label">Индексы ближайших меньших</span>
+                <span class="answer-meta" id="smaller-meta">N = 10</span>
+              </div>
+              <p class="answer-value answer-value-list" id="smaller-result" aria-live="polite" aria-atomic="true">-1 4 3 4 -1 6 9 8 9 -1</p>
+              <p class="answer-note">Позиции считаются с нуля. −1 — если меньшего справа нет.</p>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Интерактивная визуализация двух задач на графах: кратчайшие пути от столицы до городов и поиск центра графа.">
+  <title>ГРАФ — две задачи</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ГРАФ — на главную">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="8" cy="9" r="3.1"></circle>
+          <circle cx="24" cy="7" r="2.3"></circle>
+          <circle cx="22" cy="24" r="3.6"></circle>
+          <circle cx="6" cy="24" r="2.2"></circle>
+          <path d="M10.8 10.3 21.5 8.1M9.6 12.1l10.8 9.2M9.2 20.4l2.8-8.9M9 24h9.3"></path>
+        </svg>
+        <span class="brand-name">ГРАФ</span>
+        <span class="brand-rule" aria-hidden="true"></span>
+        <span class="brand-sub">визуальные задачи</span>
+      </a>
+
+      <nav class="switcher" aria-label="Выбор задачи" role="tablist">
+        <button class="switch-btn is-active" id="tab-delivery" type="button" role="tab" aria-selected="true" aria-controls="view-delivery" data-mode="delivery">
+          <span class="switch-num">01</span>
+          <span class="switch-text">ЕГЭ</span>
+          <span class="switch-extra">доставка</span>
+        </button>
+        <button class="switch-btn" id="tab-infra" type="button" role="tab" aria-selected="false" aria-controls="view-infra" data-mode="infra">
+          <span class="switch-num">02</span>
+          <span class="switch-text">Инфраструктура</span>
+          <span class="switch-extra">школа</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- Задача 1 -->
+      <section class="task-view" id="view-delivery" data-view="delivery" role="tabpanel" aria-labelledby="tab-delivery">
+        <div class="task-head">
+          <div class="task-intro">
+            <div class="eyebrow"><span class="eyebrow-index">01</span><span class="eyebrow-line"></span>кратчайшие пути</div>
+            <h1>Доставка <em>вариантов</em></h1>
+            <p class="lede">Из столицы одновременно выезжают грузовики. Найдите для каждого города минимальное время в пути и расположите города по порядку прибытия.</p>
+          </div>
+          <div class="method">
+            <span class="method-label">метод</span>
+            <strong class="method-name">Дейкстра</strong>
+            <span class="method-complexity">O((N + M) log N)</span>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <aside class="panel data-panel" aria-label="Входные данные задачи о доставке">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Входные данные</span>
+                <span class="format-hint" title="K — количество городов; во второй строке должно быть ровно K номеров">N M K C</span>
+              </div>
+              <button class="text-btn" id="sample-delivery" type="button">Пример</button>
+            </div>
+            <label class="sr-only" for="input-delivery">Входные данные: количество пунктов, дорог и городов, номер столицы, номера городов, затем дороги</label>
+            <textarea class="data-input" id="input-delivery" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="delivery-meta"></textarea>
+            <p class="error-line" id="error-delivery" role="alert" hidden></p>
+            <div class="data-meta" id="delivery-meta">5 пунктов · 4 дороги · 5 городов</div>
+            <div class="panel-actions">
+              <button class="solve-btn" id="solve-delivery" type="button">
+                <span>Рассчитать маршруты</span>
+                <span class="solve-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M3 10h13M11 4l6 6-6 6"/></svg>
+                </span>
+              </button>
+              <span class="shortcut" aria-hidden="true"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
+            </div>
+          </aside>
+
+          <section class="stage" aria-label="Схема маршрутов">
+            <div class="stage-head">
+              <div class="stage-heading">
+                <span class="stage-kicker">Схема</span>
+                <span class="stage-title">Время от столицы</span>
+              </div>
+              <div class="legend" aria-label="Обозначения на схеме">
+                <span class="legend-item"><i class="dot dot-capital"></i>столица</span>
+                <span class="legend-item"><i class="dot dot-city"></i>город</span>
+                <span class="legend-item"><i class="dot dot-village"></i>деревня</span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-delivery">
+              <svg class="graph" id="graph-delivery" viewBox="0 0 760 520" role="img" aria-label="Граф дорог и времени прибытия"></svg>
+              <div class="graph-tooltip" id="tip-delivery" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="timeline">
+              <div class="timeline-top">
+                <div class="clock-wrap">
+                  <span class="clock-label">время</span>
+                  <span class="clock"><b id="clock-delivery">0</b><small>мин</small></span>
+                </div>
+                <span class="delivery-status" id="status-delivery">грузовики в пути</span>
+                <button class="replay-btn" id="replay-delivery" type="button" title="Проиграть прибытие заново">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14.5 6.4A6 6 0 1 0 15 10.7M14.5 2.8v3.6H11"/></svg>
+                  <span>Повторить</span>
+                </button>
+              </div>
+              <div class="track" aria-hidden="true">
+                <div class="track-fill" id="track-fill-delivery"></div>
+                <div class="track-markers" id="track-markers-delivery"></div>
+              </div>
+              <div class="track-scale" aria-hidden="true"><span>0</span><span id="track-max-delivery">—</span></div>
+            </div>
+          </section>
+
+          <aside class="result-panel" aria-label="Результат задачи о доставке">
+            <div class="result-head">
+              <span class="panel-kicker">Ответ</span>
+              <span class="result-count" id="count-delivery">5 городов</span>
+            </div>
+            <div class="arrivals-wrap">
+              <div class="arrivals-head" aria-hidden="true"><span>№</span><span>город</span><span>мин</span></div>
+              <ol class="arrivals" id="arrivals-delivery"></ol>
+            </div>
+            <div class="result-foot">пары упорядочены по времени</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Задача 2 -->
+      <section class="task-view" id="view-infra" data-view="infra" role="tabpanel" aria-labelledby="tab-infra" hidden>
+        <div class="task-head">
+          <div class="task-intro">
+            <div class="eyebrow"><span class="eyebrow-index">02</span><span class="eyebrow-line"></span>центр графа</div>
+            <h1>Школа в <em>центре</em></h1>
+            <p class="lede">Выберите площадку так, чтобы самая дальняя площадка оказалась как можно ближе. Если лучших несколько, остаётся меньший номер.</p>
+          </div>
+          <div class="method">
+            <span class="method-label">метод</span>
+            <strong class="method-name">Флойд — Уоршалл</strong>
+            <span class="method-complexity">O(N³)</span>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <aside class="panel data-panel" aria-label="Входные данные задачи о школе">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Входные данные</span>
+                <span class="format-hint">N M</span>
+              </div>
+              <button class="text-btn" id="sample-infra" type="button">Пример</button>
+            </div>
+            <label class="sr-only" for="input-infra">Входные данные: количество площадок и дорог, затем дороги</label>
+            <textarea class="data-input" id="input-infra" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="infra-meta"></textarea>
+            <p class="error-line" id="error-infra" role="alert" hidden></p>
+            <div class="data-meta" id="infra-meta">3 площадки · 2 дороги</div>
+            <div class="panel-actions">
+              <button class="solve-btn" id="solve-infra" type="button">
+                <span>Найти площадку</span>
+                <span class="solve-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M3 10h13M11 4l6 6-6 6"/></svg>
+                </span>
+              </button>
+              <span class="shortcut" aria-hidden="true"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
+            </div>
+          </aside>
+
+          <section class="stage" aria-label="Схема расстояний">
+            <div class="stage-head">
+              <div class="stage-heading">
+                <span class="stage-kicker">Схема</span>
+                <span class="stage-title" id="stage-title-infra">Расстояния от лучшей площадки</span>
+              </div>
+              <div class="ecc-legend" aria-label="Цвет узла показывает его максимальное расстояние">
+                <span>эксцентриситет</span>
+                <i></i>
+                <span class="ecc-low">меньше</span>
+                <span class="ecc-high">больше</span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-infra">
+              <svg class="graph" id="graph-infra" viewBox="0 0 760 520" role="img" aria-label="Граф площадок и дорог"></svg>
+              <div class="graph-tooltip" id="tip-infra" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="infra-note">
+              <div class="infra-note-main">
+                <i class="dot dot-center"></i>
+                <span id="infra-note-text">Лучшая площадка — 2</span>
+              </div>
+              <span class="infra-hint">наведите на узел, чтобы сравнить</span>
+            </div>
+          </section>
+
+          <aside class="result-panel result-panel-infra" aria-label="Результат задачи о школе">
+            <div class="result-head">
+              <span class="panel-kicker">Ответ</span>
+              <span class="result-count" id="count-infra">из 3 площадок</span>
+            </div>
+            <div class="center-answer">
+              <span class="answer-kicker">искомая площадка</span>
+              <div class="answer-number" id="center-number">2</div>
+              <div class="answer-metric">
+                <span>максимальное расстояние</span>
+                <b id="center-ecc">2</b>
+              </div>
+            </div>
+            <p class="answer-warning" id="infra-warning" hidden></p>
+            <div class="result-foot">при равенстве выбирается меньший номер</div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

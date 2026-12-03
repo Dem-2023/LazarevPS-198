@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Двоичное дерево поиска — практикум</title>
+  <meta name="description" content="Постройте двоичное дерево поиска из последовательности чисел: найдите вершины с одним ребёнком и проверьте сбалансированность дерева.">
+  <meta name="theme-color" content="#173d30">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23173d30'/%3E%3Cpath d='M16 9v7M16 16l-6 6M16 16l6 6' stroke='%23f4efe3' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='8' r='3.2' fill='%23e1a05d'/%3E%3Ccircle cx='9' cy='23' r='3.2' fill='%23f4efe3'/%3E%3Ccircle cx='23' cy='23' r='3.2' fill='%23f4efe3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="bst.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#main" aria-label="Двоичное дерево поиска — в начало страницы">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 10v6M16 16l-6 6M16 16l6 6" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="16" cy="8" r="3" fill="#e1a05d"/>
+            <circle cx="9" cy="23" r="3" fill="currentColor"/>
+            <circle cx="23" cy="23" r="3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>BST</strong>
+          <span>практикум</span>
+        </span>
+      </a>
+
+      <p class="header-note">
+        <span>2 задачи</span>
+        <span class="header-slash" aria-hidden="true">/</span>
+        <span>1 дерево</span>
+      </p>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-lead">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Структуры данных · практика</p>
+          <h1 id="page-title">Двоичное дерево<br><em>поиска.</em></h1>
+        </div>
+        <div class="hero-aside">
+          <p>Введите целые числа через пробел и завершите нулём. Страница построит дерево и решит <strong>обе задачи</strong>.</p>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="noscript">Для построения дерева и проверки результатов включите JavaScript.</p>
+      </noscript>
+
+      <section class="workspace" aria-label="Построение дерева">
+        <form class="panel input-card" id="tree-form" novalidate>
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Ввод</p>
+              <h2 class="panel-title">Последовательность</h2>
+            </div>
+            <span class="format-badge">целые числа</span>
+          </div>
+
+          <div class="input-shell">
+            <label class="sr-only" for="sequence">Последовательность целых чисел, завершающаяся нулём</label>
+            <textarea id="sequence" name="sequence" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="feedback" aria-invalid="false">7 3 2 1 9 5 4 6 8 0</textarea>
+          </div>
+
+          <div class="action-row">
+            <button class="primary-button" type="submit">
+              <span>Построить дерево</span>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="example-button" type="button" id="example-button">Пример</button>
+          </div>
+
+          <div class="input-guide">
+            <p><strong>Правило BST.</strong> Меньшие числа уходят влево, большие и равные — вправо.</p>
+          </div>
+
+          <div class="feedback" id="feedback" role="status" aria-live="polite">
+            <span class="feedback-icon" id="feedback-icon" aria-hidden="true">0</span>
+            <span id="feedback-text">0 завершает ввод и не входит в дерево.</span>
+          </div>
+        </form>
+
+        <section class="panel tree-card" aria-labelledby="tree-title">
+          <div class="tree-head">
+            <div>
+              <p class="panel-kicker">Визуализация</p>
+              <h2 class="panel-title" id="tree-title">Дерево</h2>
+            </div>
+            <p class="tree-stats" id="tree-stats">—</p>
+          </div>
+
+          <div class="tree-stage">
+            <svg id="tree-svg" role="img" aria-labelledby="tree-desc"></svg>
+            <p class="sr-only" id="tree-desc">Дерево будет построено по введённой последовательности.</p>
+            <div class="tree-empty" id="tree-empty">
+              <span class="tree-empty-mark" aria-hidden="true"></span>
+              <p class="tree-empty-title" id="tree-empty-title">Дерево появится здесь</p>
+              <p class="tree-empty-text" id="tree-empty-text">Постройте его по последовательности чисел.</p>
+            </div>
+          </div>
+
+          <div class="tree-foot">
+            <span class="legend"><span class="legend-swatch legend-swatch--single" aria-hidden="true"></span>один ребёнок</span>
+            <span class="legend"><span class="legend-swatch legend-swatch--regular" aria-hidden="true"></span>остальные</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="answers" aria-label="Результаты">
+        <article class="panel answer-card answer-card--one">
+          <header class="answer-head">
+            <span class="task-index" aria-hidden="true">01</span>
+            <div>
+              <p class="panel-kicker">Задача 1</p>
+              <h2 class="answer-title">Вершины с одним ребёнком</h2>
+            </div>
+          </header>
+
+          <p class="answer-description">Все вершины, у которых есть ровно один потомок, — в порядке возрастания.</p>
+
+          <div class="answer-body">
+            <ul class="value-list" id="one-child-list" aria-live="polite"></ul>
+          </div>
+
+          <p class="answer-caption" id="one-child-caption">Постройте дерево, чтобы увидеть ответ.</p>
+        </article>
+
+        <article class="panel answer-card answer-card--two">
+          <header class="answer-head">
+            <span class="task-index" aria-hidden="true">02</span>
+            <div>
+              <p class="panel-kicker">Задача 2</p>
+              <h2 class="answer-title">Сбалансировано ли дерево?</h2>
+            </div>
+          </header>
+
+          <p class="answer-description">Для каждой вершины высоты левого и правого поддеревьев отличаются не более чем на 1.</p>
+
+          <div class="answer-body">
+            <div class="balance-result" aria-live="polite">
+              <span class="verdict verdict--idle" id="balance-verdict">—</span>
+              <p class="balance-summary" id="balance-summary">Нет данных</p>
+            </div>
+          </div>
+
+          <p class="answer-caption" id="balance-caption">Постройте дерево, чтобы увидеть ответ.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>BST · визуальный практикум</span>
+      <span>0 — завершающий символ</span>
+    </footer>
+  </div>
+</body>
+</html>
